@@ -1,13 +1,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toArray } from "@/lib/utils";
 import type { Sale } from "@workspace/api-client-react";
 
 type SaleWithCustomer = Sale & { customerName?: string | null };
 
 interface RecentSalesProps {
-  sales: SaleWithCustomer[] | undefined;
+  sales:
+    | SaleWithCustomer[]
+    | { data?: SaleWithCustomer[]; items?: SaleWithCustomer[]; results?: SaleWithCustomer[] }
+    | undefined;
 }
 
 export function RecentSales({ sales }: RecentSalesProps) {
+  const salesList = toArray(sales);
+
   return (
     <Card className="col-span-2">
       <CardHeader>
@@ -15,7 +21,7 @@ export function RecentSales({ sales }: RecentSalesProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {sales?.slice(0, 5).map((sale) => (
+          {salesList.slice(0, 5).map((sale) => (
             <div
               key={sale.id}
               className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0"
@@ -36,7 +42,7 @@ export function RecentSales({ sales }: RecentSalesProps) {
               </div>
             </div>
           ))}
-          {!sales?.length && (
+          {!salesList.length && (
             <p className="text-muted-foreground py-4 text-center">
               Nenhuma venda recente.
             </p>

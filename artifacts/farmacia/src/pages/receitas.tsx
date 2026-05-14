@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, FileText, Stethoscope, Calendar } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -45,6 +46,7 @@ export default function Receitas() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const { data: prescriptions, isLoading } = useListPrescriptions();
+  const prescriptionList = toArray(prescriptions);
   const createPrescription = useCreatePrescription();
 
   const { register, handleSubmit, reset } = useForm<PrescriptionForm>({
@@ -86,7 +88,7 @@ export default function Receitas() {
             <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
           ) : (
             <div className="space-y-3">
-              {prescriptions?.map((p) => (
+              {prescriptionList.map((p) => (
                 <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg border hover:bg-secondary/30 transition-colors gap-3" data-testid={`row-prescription-${p.id}`}>
                   <div className="flex items-start gap-3">
                     <div className="bg-primary/10 rounded-lg p-2 mt-0.5">
@@ -106,7 +108,7 @@ export default function Receitas() {
                   <Badge className={STATUS_COLORS[p.status] ?? "bg-gray-100 text-gray-600"}>{STATUS_LABELS[p.status] ?? p.status}</Badge>
                 </div>
               ))}
-              {(!prescriptions || prescriptions.length === 0) && (
+              {!prescriptionList.length && (
                 <div className="text-center py-16 text-muted-foreground">
                   <FileText className="h-12 w-12 mx-auto mb-3 opacity-20" />
                   Nenhuma receita registrada.

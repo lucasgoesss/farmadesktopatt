@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Truck, Mail, Phone } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -27,6 +28,7 @@ export default function Fornecedores() {
   const [editing, setEditing] = useState<number | null>(null);
 
   const { data: suppliers, isLoading } = useListSuppliers();
+  const supplierList = toArray(suppliers);
   const createSupplier = useCreateSupplier();
   const updateSupplier = useUpdateSupplier();
   const deleteSupplier = useDeleteSupplier();
@@ -76,7 +78,7 @@ export default function Fornecedores() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {isLoading ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40 w-full" />) : (
-          suppliers?.map((s) => (
+          supplierList.map((s) => (
             <Card key={s.id} className="hover:shadow-md transition-shadow" data-testid={`card-supplier-${s.id}`}>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center justify-between">
@@ -108,7 +110,7 @@ export default function Fornecedores() {
             </Card>
           ))
         )}
-        {(!isLoading && (!suppliers || suppliers.length === 0)) && (
+        {(!isLoading && !supplierList.length) && (
           <div className="col-span-3 text-center py-16 text-muted-foreground">Nenhum fornecedor cadastrado.</div>
         )}
       </div>

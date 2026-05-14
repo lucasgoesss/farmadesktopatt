@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, Edit, Trash2, AlertTriangle, ShieldAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -41,6 +42,7 @@ export default function Produtos() {
   const [editing, setEditing] = useState<number | null>(null);
 
   const { data: products, isLoading } = useListProducts({ q: search || undefined, category: categoryFilter !== "all" ? categoryFilter : undefined });
+  const productsList = toArray(products);
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
@@ -140,7 +142,7 @@ export default function Produtos() {
                   </tr>
                 </thead>
                 <tbody>
-                  {products?.map((p) => (
+                  {productsList.map((p) => (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-product-${p.id}`}>
                       <td className="py-3 px-4">
                         <div className="font-medium text-foreground">{p.name}</div>
@@ -174,7 +176,7 @@ export default function Produtos() {
                       </td>
                     </tr>
                   ))}
-                  {(!products || products.length === 0) && (
+                  {!productsList.length && (
                     <tr><td colSpan={7} className="py-12 text-center text-muted-foreground">Nenhum produto encontrado.</td></tr>
                   )}
                 </tbody>

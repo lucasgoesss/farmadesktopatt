@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, ShieldAlert, AlertTriangle, CheckCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -32,6 +33,7 @@ export default function Controlados() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const { data: dispensations, isLoading } = useListControlledDispensations();
+  const dispensationList = toArray(dispensations);
   const createDispensation = useCreateControlledDispensation();
 
   const { register, handleSubmit, reset, setValue, watch } = useForm<DispensationForm>({
@@ -77,7 +79,7 @@ export default function Controlados() {
             <div className="flex items-center gap-3">
               <ShieldAlert className="h-8 w-8 text-orange-600" />
               <div>
-                <p className="text-2xl font-bold text-orange-700">{dispensations?.length ?? 0}</p>
+                <p className="text-2xl font-bold text-orange-700">{dispensationList.length}</p>
                 <p className="text-sm text-orange-600">Total dispensações</p>
               </div>
             </div>
@@ -88,7 +90,7 @@ export default function Controlados() {
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-8 w-8 text-amber-600" />
               <div>
-                <p className="text-2xl font-bold text-amber-700">{dispensations?.filter((d) => d.retentionRequired && !d.retained).length ?? 0}</p>
+                <p className="text-2xl font-bold text-amber-700">{dispensationList.filter((d) => d.retentionRequired && !d.retained).length}</p>
                 <p className="text-sm text-amber-600">Retenção pendente</p>
               </div>
             </div>
@@ -99,7 +101,7 @@ export default function Controlados() {
             <div className="flex items-center gap-3">
               <CheckCircle className="h-8 w-8 text-green-600" />
               <div>
-                <p className="text-2xl font-bold text-green-700">{dispensations?.filter((d) => d.retained).length ?? 0}</p>
+                <p className="text-2xl font-bold text-green-700">{dispensationList.filter((d) => d.retained).length}</p>
                 <p className="text-sm text-green-600">Receitas retidas</p>
               </div>
             </div>
@@ -126,7 +128,7 @@ export default function Controlados() {
                   </tr>
                 </thead>
                 <tbody>
-                  {dispensations?.map((d) => (
+                  {dispensationList.map((d) => (
                     <tr key={d.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-dispensation-${d.id}`}>
                       <td className="py-3 px-4">
                         <p className="font-medium">{d.customerName}</p>
@@ -148,7 +150,7 @@ export default function Controlados() {
                       <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(d.createdAt).toLocaleDateString("pt-BR")}</td>
                     </tr>
                   ))}
-                  {(!dispensations || dispensations.length === 0) && (
+                  {!dispensationList.length && (
                     <tr><td colSpan={7} className="py-12 text-center text-muted-foreground">Nenhuma dispensação registrada.</td></tr>
                   )}
                 </tbody>

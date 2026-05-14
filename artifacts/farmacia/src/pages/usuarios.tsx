@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, ShieldCheck, Clock } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -36,6 +37,7 @@ export default function Usuarios() {
   const [editing, setEditing] = useState<number | null>(null);
 
   const { data: users, isLoading } = useListUsers();
+  const userList = toArray(users);
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
@@ -104,7 +106,7 @@ export default function Usuarios() {
                   </tr>
                 </thead>
                 <tbody>
-                  {users?.map((u) => (
+                  {userList.map((u) => (
                     <tr key={u.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-user-${u.id}`}>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
@@ -139,7 +141,7 @@ export default function Usuarios() {
                       </td>
                     </tr>
                   ))}
-                  {(!users || users.length === 0) && (
+                  {!userList.length && (
                     <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">Nenhum usuário cadastrado.</td></tr>
                   )}
                 </tbody>

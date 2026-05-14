@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { ShoppingCart, Search, Barcode, Trash2, Plus, Minus, CheckCircle, CreditCard, Banknote, Smartphone } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ export default function PDV() {
   const [completed, setCompleted] = useState(false);
 
   const { data: products } = useListProducts({ q: searchInput || undefined });
+  const productsList = toArray(products);
   const createSale = useCreateSale();
 
   const addToCart = (productId: number, productName: string, unitPrice: number) => {
@@ -115,7 +117,7 @@ export default function PDV() {
                   onChange={(e) => setBarcodeInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && barcodeInput) {
-                      const found = products?.find((p) => p.barcode === barcodeInput);
+                      const found = productsList.find((p) => p.barcode === barcodeInput);
                       if (found) addToCart(found.id, found.name, found.salePrice);
                       else toast({ title: "Produto não encontrado", variant: "destructive" });
                     }
@@ -128,9 +130,9 @@ export default function PDV() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Buscar por nome do produto..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} data-testid="input-product-search" />
             </div>
-            {searchInput && products && products.length > 0 && (
+            {searchInput && productsList.length > 0 && (
               <div className="border rounded-lg overflow-hidden max-h-56 overflow-y-auto">
-                {products.slice(0, 10).map((p) => (
+                {productsList.slice(0, 10).map((p) => (
                   <button
                     key={p.id}
                     onClick={() => addToCart(p.id, p.name, p.salePrice)}

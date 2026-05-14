@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, ShoppingBag, Truck, CheckCircle, Clock, XCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -37,6 +38,7 @@ export default function Compras() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   const { data: purchases, isLoading } = useListPurchases();
+  const purchasesList = toArray(purchases);
   const createPurchase = useCreatePurchase();
   const updatePurchase = useUpdatePurchase();
 
@@ -97,7 +99,7 @@ export default function Compras() {
                   </tr>
                 </thead>
                 <tbody>
-                  {purchases?.map((p) => {
+                  {purchasesList.map((p) => {
                     const cfg = STATUS_CONFIG[p.status] ?? STATUS_CONFIG.pendente;
                     return (
                       <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-purchase-${p.id}`}>
@@ -130,7 +132,7 @@ export default function Compras() {
                       </tr>
                     );
                   })}
-                  {(!purchases || purchases.length === 0) && (
+                  {!purchasesList.length && (
                     <tr><td colSpan={7} className="py-12 text-center text-muted-foreground">Nenhum pedido de compra.</td></tr>
                   )}
                 </tbody>

@@ -2,6 +2,7 @@ import { useListSales, useListProducts, useGetDashboardMonthlySales, useGetDashb
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { toArray } from "@/lib/utils";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import { FileText, Download, TrendingUp, AlertTriangle, Package, DollarSign, ShoppingCart } from "lucide-react";
 
@@ -13,17 +14,22 @@ export default function Relatorios() {
   const { data: monthlySales } = useGetDashboardMonthlySales();
   const { data: topProducts } = useGetDashboardTopProducts();
 
-  const totalRevenue = sales?.filter((s) => s.status === "concluida").reduce((sum, s) => sum + s.total, 0) ?? 0;
-  const expiredProducts = products?.filter((p) => {
+  const salesList = toArray(sales);
+  const productsList = toArray(products);
+  const monthlySalesList = toArray(monthlySales);
+  const topProductsList = toArray(topProducts);
+
+  const totalRevenue = salesList.filter((s) => s.status === "concluida").reduce((sum, s) => sum + s.total, 0);
+  const expiredProducts = productsList.filter((p) => {
     return false;
-  }) ?? [];
-  const lowStockProducts = products?.filter((p) => p.currentStock <= p.minStock) ?? [];
+  });
+  const lowStockProducts = productsList.filter((p) => p.currentStock <= p.minStock);
 
   const reportCards = [
-    { title: "Relatório de Vendas", desc: `${sales?.length ?? 0} vendas registradas`, icon: ShoppingCart, color: "text-blue-600", bg: "bg-blue-50 border-blue-100" },
+    { title: "Relatório de Vendas", desc: `${salesList.length} vendas registradas`, icon: ShoppingCart, color: "text-blue-600", bg: "bg-blue-50 border-blue-100" },
     { title: "Faturamento Total", desc: `R$ ${totalRevenue.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "text-green-600", bg: "bg-green-50 border-green-100" },
     { title: "Estoque Baixo", desc: `${lowStockProducts.length} produtos abaixo do mínimo`, icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-50 border-amber-100" },
-    { title: "Produtos Cadastrados", desc: `${products?.length ?? 0} produtos no catálogo`, icon: Package, color: "text-purple-600", bg: "bg-purple-50 border-purple-100" },
+    { title: "Produtos Cadastrados", desc: `${productsList.length} produtos no catálogo`, icon: Package, color: "text-purple-600", bg: "bg-purple-50 border-purple-100" },
   ];
 
   return (
@@ -62,9 +68,9 @@ export default function Relatorios() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {monthlySales && monthlySales.length > 0 ? (
+            {monthlySalesList.length > 0 ? (
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={monthlySales}>
+                <BarChart data={monthlySalesList}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
@@ -85,9 +91,9 @@ export default function Relatorios() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {topProducts && topProducts.length > 0 ? (
+            {topProductsList.length > 0 ? (
               <div className="space-y-3">
-                {topProducts.slice(0, 8).map((p, i) => (
+                {topProductsList.slice(0, 8).map((p, i) => (
                   <div key={p.productId} className="flex items-center gap-3" data-testid={`row-top-product-${p.productId}`}>
                     <span className="w-6 text-center font-bold text-sm text-muted-foreground">{i + 1}</span>
                     <div className="flex-1 min-w-0">
@@ -98,7 +104,7 @@ export default function Relatorios() {
                       <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary rounded-full"
-                          style={{ width: `${Math.min(100, (p.quantitySold / (topProducts[0]?.quantitySold || 1)) * 100)}%` }}
+                          style={{ width: `${Math.min(100, (p.quantitySold / (topProductsList[0]?.quantitySold || 1)) * 100)}%` }}
                         />
                       </div>
                     </div>

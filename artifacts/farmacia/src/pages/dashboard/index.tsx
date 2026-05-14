@@ -17,7 +17,7 @@ export default function Dashboard() {
       <KpiCards summary={summary} isLoading={loadingSummary} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <RecentSales sales={recentSales as never} />
+        <RecentSales sales={recentSales} />
         <TopProducts products={topProducts} />
       </div>
     </div>

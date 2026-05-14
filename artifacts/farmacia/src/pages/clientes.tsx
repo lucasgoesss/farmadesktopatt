@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, Edit, Trash2, Star, User, ShoppingBag, X } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -23,6 +24,7 @@ interface CustomerForm {
 
 function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: () => void }) {
   const { data: sales, isLoading } = useGetCustomerSales(customerId, { query: { queryKey: getGetCustomerSalesQueryKey(customerId) } });
+  const salesList = toArray(sales);
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -31,7 +33,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
       </div>
       {isLoading ? <Skeleton className="h-32 w-full" /> : (
         <div className="space-y-2 max-h-64 overflow-y-auto">
-          {sales?.map((s) => (
+          {salesList.map((s) => (
             <div key={s.id} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/20">
               <div>
                 <p className="font-medium text-sm">Venda #{s.id}</p>
@@ -40,7 +42,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
               <span className="font-bold text-primary">R$ {s.total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span>
             </div>
           ))}
-          {(!sales || sales.length === 0) && <p className="text-muted-foreground text-center py-6">Nenhuma compra registrada.</p>}
+          {!salesList.length && <p className="text-muted-foreground text-center py-6">Nenhuma compra registrada.</p>}
         </div>
       )}
     </div>
@@ -56,6 +58,7 @@ export default function Clientes() {
   const [detailId, setDetailId] = useState<number | null>(null);
 
   const { data: customers, isLoading } = useListCustomers({ q: search || undefined });
+  const customerList = toArray(customers);
   const createCustomer = useCreateCustomer();
   const updateCustomer = useUpdateCustomer();
   const deleteCustomer = useDeleteCustomer();
@@ -127,7 +130,7 @@ export default function Clientes() {
                   </tr>
                 </thead>
                 <tbody>
-                  {customers?.map((c) => (
+                  {customerList.map((c) => (
                     <tr key={c.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-customer-${c.id}`}>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
@@ -158,7 +161,7 @@ export default function Clientes() {
                       </td>
                     </tr>
                   ))}
-                  {(!customers || customers.length === 0) && (
+                  {!customerList.length && (
                     <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">Nenhum cliente encontrado.</td></tr>
                   )}
                 </tbody>

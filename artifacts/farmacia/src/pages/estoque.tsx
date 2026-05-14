@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, AlertTriangle, Package, ArrowDownCircle, ArrowUpCircle, RefreshCcw } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -41,6 +42,8 @@ export default function Estoque() {
   const [open, setOpen] = useState(false);
   const { data: lots, isLoading } = useListStock();
   const { data: movements } = useListStockMovements({});
+  const lotsList = toArray(lots);
+  const movementList = toArray(movements);
   const createEntry = useCreateStockEntry();
 
   const { register, handleSubmit, reset } = useForm<EntryForm>({
@@ -112,7 +115,7 @@ export default function Estoque() {
                       </tr>
                     </thead>
                     <tbody>
-                      {lots?.map((lot) => (
+                      {lotsList.map((lot) => (
                         <tr key={lot.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-lot-${lot.id}`}>
                           <td className="py-3 px-4 font-medium">{lot.productName}</td>
                           <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{lot.lotNumber}</td>
@@ -127,7 +130,7 @@ export default function Estoque() {
                           <td className="py-3 px-4 text-right hidden md:table-cell">R$ {lot.costPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
                         </tr>
                       ))}
-                      {(!lots || lots.length === 0) && (
+                      {!lotsList.length && (
                         <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">
                           <Package className="h-12 w-12 mx-auto mb-3 opacity-20" />
                           Nenhum lote encontrado.
@@ -157,7 +160,7 @@ export default function Estoque() {
                     </tr>
                   </thead>
                   <tbody>
-                    {movements?.map((m) => (
+                    {movementList.map((m) => (
                       <tr key={m.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-movement-${m.id}`}>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
@@ -176,7 +179,7 @@ export default function Estoque() {
                         <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(m.createdAt).toLocaleString("pt-BR")}</td>
                       </tr>
                     ))}
-                    {(!movements || movements.length === 0) && (
+                    {!movementList.length && (
                       <tr><td colSpan={6} className="py-12 text-center text-muted-foreground">Nenhuma movimentação encontrada.</td></tr>
                     )}
                   </tbody>

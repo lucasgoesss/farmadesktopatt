@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, TrendingUp, TrendingDown, DollarSign, AlertCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -34,6 +35,7 @@ interface TxForm {
 }
 
 function TxTable({ data, isLoading }: { data: any[] | undefined; isLoading: boolean }) {
+  const rows = toArray(data);
   if (isLoading) return <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>;
   return (
     <div className="overflow-x-auto">
@@ -48,7 +50,7 @@ function TxTable({ data, isLoading }: { data: any[] | undefined; isLoading: bool
           </tr>
         </thead>
         <tbody>
-          {data?.map((t) => (
+          {rows.map((t) => (
             <tr key={t.id} className="border-b last:border-0 hover:bg-secondary/50 transition-colors" data-testid={`row-transaction-${t.id}`}>
               <td className="py-3 px-4 font-medium">{t.description}</td>
               <td className="py-3 px-4 text-muted-foreground hidden md:table-cell">{t.category}</td>
@@ -63,7 +65,7 @@ function TxTable({ data, isLoading }: { data: any[] | undefined; isLoading: bool
               </td>
             </tr>
           ))}
-          {(!data || data.length === 0) && <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">Nenhum lançamento encontrado.</td></tr>}
+          {!rows.length && <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">Nenhum lançamento encontrado.</td></tr>}
         </tbody>
       </table>
     </div>
